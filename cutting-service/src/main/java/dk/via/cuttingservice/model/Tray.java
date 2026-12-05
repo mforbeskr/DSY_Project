@@ -10,11 +10,13 @@ import jakarta.persistence.ManyToOne;
 
 @Entity
 public class Tray {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int trayId;
     @Column(nullable = false, unique = true, length = 50)
     private String trayCode;
-    @ManyToOne(optional = false) @JoinColumn(name = "part_type_id")
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "part_type_id")
     private PartType partType;
     @Column(nullable = false)
     private double maxWeightCapacity;
@@ -30,6 +32,20 @@ public class Tray {
         this.partType = partType;
     }
 
+    public boolean canFit(double weight) {
+        if (weight + currentWeight > maxWeightCapacity) {
+            return false;
+        }
+        return true;
+    }
+
+    public void addWeight(double weight) {
+        if (!canFit(weight)) {
+            throw new IllegalArgumentException("Tray " + trayCode + " will be too heavy!");
+        }
+        currentWeight += weight;
+    }
+
     public int getTrayId() {
         return trayId;
     }
@@ -37,6 +53,7 @@ public class Tray {
     public String getTrayCode() {
         return trayCode;
     }
+
     public double getMaxWeightCapacity() {
         return maxWeightCapacity;
     }
