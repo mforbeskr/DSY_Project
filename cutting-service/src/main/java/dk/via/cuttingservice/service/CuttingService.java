@@ -2,12 +2,12 @@ package dk.via.cuttingservice.service;
 
 import dk.via.cuttingservice.model.Part;
 import dk.via.cuttingservice.model.PartType;
+import dk.via.cuttingservice.model.Tray;
 import dk.via.cuttingservice.repository.PartRepository;
 import dk.via.cuttingservice.repository.PartTypeRepository;
 import dk.via.cuttingservice.repository.TrayRepository;
 import org.springframework.stereotype.Service;
-
-import java.util.Optional;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class CuttingService {
@@ -23,14 +23,27 @@ public class CuttingService {
         this.trayRepository = trayRepository;
     }
 
+    @Transactional
     public Part cutPart(String regNo, String partType, double weight, String trayCode) {
         if (weight <= 0) {
             throw new IllegalArgumentException("Weight must be greater than 0");
         }
-        Optional<PartType> type = partTypeRepository.findPartTypeByNameIgnoreCase(trayRepository.());
-        if () {
+
+        PartType type = partTypeRepository.findPartTypeByNameIgnoreCase(partType)
+                .orElseThrow(() -> new IllegalArgumentException("Unknown part type: " + partType));
+        Tray tray = trayRepository.findTrayByTrayCodeIgnoreCase(trayCode)
+                .orElseThrow(() -> new IllegalArgumentException("No tray found for '" + trayCode + "'."));
+
+        boolean correctTray = type.getPartTypeId() == tray.getPartType().getPartTypeId();
+        if (!correctTray) {
+            throw new IllegalArgumentException("This type cannot go onto this tray!");
         }
-        return cutPart();
+
+        tray.addWeight(weight);
+
+        Part cut = new Part(regNo, type, weight, tray);
+
+        return partRepository.save(cut);
     }
 
 

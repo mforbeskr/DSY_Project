@@ -7,5 +7,4 @@ import java.util.Optional;
 
 public interface PartTypeRepository extends JpaRepository<PartType, Integer> {
     Optional<PartType> findPartTypeByNameIgnoreCase(String name);
-
 }
